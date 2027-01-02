@@ -1,7 +1,7 @@
 # Automated Colour-Based LEGO Sorting System Using the UR5 Robotic Arm (CoppeliaSim)
 
 A UR5 with a suction cup picks LEGO bricks from a U-shaped conveyor, identifies their colour with a
-vision sensor and sorts them into red, green and blue bins. Built in CoppeliaSim with a Lua controller.
+vision sensor and sorts them into red, green and blue bins. Built in CoppeliaSim (CoppeliaSim 2025) with a Lua controller.
 
 > **Result:** 18 of 18 bricks sorted into the correct bin in 213.0 s of simulation time, or 5.1 bricks per minute.
 
@@ -75,13 +75,14 @@ back on **Stop**. It runs as a separate simulation script and does not change th
 | 5 | q5 | 0 | −90 | 0.09465 |
 | 6 | q6 | 0 | 0 | 0.0823 |
 
-`q` is the CoppeliaSim joint angle. The −90° offsets appear because the arm points straight up at the scene's zero
+The table follows the Denavit-Hartenberg method (UKM n.d.d). The values of a, α and d are the manufacturer's nominal
+figures (Universal Robots 2018). `q` is the CoppeliaSim joint angle. The −90° offsets appear because the arm points straight up at the scene's zero
 pose. The base frame is at world z = 0.735 m, turned −90° about z, and the suction tip is 0.0635 m beyond frame 6.
 
 ![DH frames](figures/dh_frames.png)
 
 ### Forward kinematics
-Each row of the table gives one link matrix, with C = cos and S = sin:
+Each row of the table gives one link matrix (UKM n.d.e), with C = cos and S = sin:
 
 ```math
 H_{i-1}^{i} = \begin{bmatrix}
@@ -99,9 +100,11 @@ H_0^6 = H_0^1 \, H_1^2 \, H_2^3 \, H_3^4 \, H_4^5 \, H_5^6
 ```
 
 ### Worked example: releasing a red brick
-**Target:** suction tip at (−0.30, 0.55, 0.83) m in the world frame, pointing straight down.
+**Target:** suction tip at (−0.30, 0.55, 0.83) m in the world frame, pointing straight down. The world frame is
+the fixed frame of the whole cell (UKM n.d.a).
 
-**1. Move the target into the base frame.** Removing the base position and the tool length gives:
+**1. Move the target into the base frame.** Removing the base position and the tool length gives a 4×4
+homogeneous matrix, which holds both rotation and position (UKM n.d.b):
 
 ```math
 H_0^6 = \begin{bmatrix}
@@ -125,7 +128,8 @@ its last column, and P₅ = P − d₆·(third column) = (−0.5500, −0.3000, 
 | θ4 | (θ2 + θ3 + θ4) − θ2 − θ3 = −90° + 61.92° − 96.69° | −124.77° |
 
 (x, y) = (−0.5223, 0.1513) m is the origin of frame 4 seen from frame 1, found once θ1, θ5 and θ6 are known. The ± signs
-give eight possible joint sets. The one used here keeps the elbow up.
+give eight possible joint sets, because a serial arm often has more than one inverse solution (UKM n.d.c). The one used
+here keeps the elbow up.
 
 **3. Check with forward kinematics.** Putting these six angles back into the link matrices returns the tip to
 (−0.300, 0.550, 0.830) m, which is the target.
@@ -145,9 +149,9 @@ python make_figures.py      # rebuild the figures
 | Inverse kinematics put back into forward kinematics, all 8 targets | Largest difference below 10⁻¹⁴ |
 | DH model against the arm in the scene, 500 random poses | Tool position within 1.7 mm |
 | Calculated run time against the simulation | 213 s calculated, 213.0 s measured |
-| Farthest target against the UR5's reach | 0.63 m, reach 0.85 m |
+| Farthest target against the UR5's reach | 0.63 m, reach 0.85 m (Universal Robots 2023) |
 | Distance from singularities (Jacobian determinant, zero at a singularity) | Between 0.070 and 0.103 at the targets |
-| Peak joint speed against the UR5's limit | 96°/s calculated, limit 180°/s |
+| Peak joint speed against the UR5's limit | 96°/s calculated, limit 180°/s (Universal Robots 2023) |
 
 ## Results
 **Measured in CoppeliaSim** at a tool speed of 0.6 m/s:
@@ -192,7 +196,7 @@ the controller gives every move at least 0.25 s. At 1.2 m/s the arm is also clos
 
 **What the accuracy means.** All 18 colours were read correctly, but the bricks have clean colours and the lighting is
 ideal. A real cell would have to deal with shadows, reflections and worn bricks. The simulation also places bricks at
-programmed positions, so it cannot show placement error. The real UR5 has a repeatability of ±0.1 mm, to which the
+programmed positions, so it cannot show placement error. The real UR5 has a repeatability of ±0.1 mm (Universal Robots 2023), to which the
 conveyor, camera and gripper would add their own errors.
 
 ## Limitations
@@ -218,7 +222,26 @@ speeds and brick orders.
 | `kinematics/` | DH model, forward and inverse kinematics, figure generator (Python, NumPy, Matplotlib) |
 | `figures/` | Figures and GIFs used here, in the report and in the slides |
 
+## Declaration of AI assistance
+Claude AI and ChatGPT were used as support tools for this assignment. They helped with research, explanations, coding
+guidance, simulation troubleshooting and report writing. The student is responsible for checking the work and
+understanding the information submitted.
+
 ## References
-- [UR DH parameters](https://www.universal-robots.com/articles/ur/parameters-for-calculations-of-kinematics-and-dynamics/)
-- [UR5 technical specification](https://www.universal-robots.com/media/1828033/ur5_tech_spec_web_en.pdf)
-- KKMM4833 Manufacturing Automation, lecture notes, Topics 5 to 8, Universiti Kebangsaan Malaysia
+CoppeliaSim. 2025. Version 4.10. Zurich: Coppelia Robotics AG.
+
+Universal Robots. 2018. DH parameters for calculations of kinematics and dynamics.
+https://www.universal-robots.com/articles/ur/parameters-for-calculations-of-kinematics-and-dynamics/ [1 January 2027].
+
+Universal Robots. 2023. UR5 technical details.
+https://www.universal-robots.com/media/1828033/ur5_tech_spec_web_en.pdf [1 January 2027].
+
+Universiti Kebangsaan Malaysia (UKM). n.d.a. Topic 5: Industrial robot fundamentals. KKMM4833 Manufacturing Automation. Slide.
+
+Universiti Kebangsaan Malaysia (UKM). n.d.b. Topic 6: Robot arm position analysis. Part 2: Kinematic of robots: Position analysis. KKMM4833 Manufacturing Automation. Slide.
+
+Universiti Kebangsaan Malaysia (UKM). n.d.c. Topic 7-1: Introduction to robot arm kinematics. KKMM4833 Manufacturing Automation. Slide.
+
+Universiti Kebangsaan Malaysia (UKM). n.d.d. Topic 8-3: Denavit Hartenberg algorithms. KKMM4833 Manufacturing Automation. Slide.
+
+Universiti Kebangsaan Malaysia (UKM). n.d.e. Topic 8-5: Example of robot kinematics. KKMM4833 Manufacturing Automation. Slide.
