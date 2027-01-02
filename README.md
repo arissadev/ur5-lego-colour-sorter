@@ -7,6 +7,22 @@ vision sensor and sorts them into red, green and blue bins. Built in CoppeliaSim
 
 ![Main view](figures/view_main.gif)
 
+## Team
+KKMM4833 Manufacturing Automation, Universiti Kebangsaan Malaysia
+
+**Group:**
+
+**Semester:**
+
+| Name | Matric no. |
+|---|:-:|
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+
+**Lecturer:**
+
 ## The sorting cell
 The sorter is an example of flexible automation: a sensor decides what the robot does with each part.
 
